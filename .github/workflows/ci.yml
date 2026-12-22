@@ -41,7 +41,8 @@ jobs:
   # ── Spin up SQL Server and run tests ────────────────────────────────────────
   sql-tests:
     name: SQL Integration Tests
-    runs-on: ubuntu-latest
+    # Pinned: Microsoft's mssql-tools18 apt repo must exist for the runner's Ubuntu release
+    runs-on: ubuntu-24.04
     services:
       sqlserver:
         image: mcr.microsoft.com/mssql/server:2022-latest
@@ -63,8 +64,9 @@ jobs:
 
       - name: Install sqlcmd
         run: |
-          curl https://packages.microsoft.com/keys/microsoft.asc | sudo apt-key add -
-          curl https://packages.microsoft.com/config/ubuntu/22.04/prod.list | sudo tee /etc/apt/sources.list.d/msprod.list
+          # apt-key was removed in newer Ubuntu; register the repo via Microsoft's package instead
+          curl -sSL -O "https://packages.microsoft.com/config/ubuntu/$(lsb_release -rs)/packages-microsoft-prod.deb"
+          sudo dpkg -i packages-microsoft-prod.deb
           sudo apt-get update -q
           sudo ACCEPT_EULA=Y apt-get install -y mssql-tools18 unixodbc-dev
 
