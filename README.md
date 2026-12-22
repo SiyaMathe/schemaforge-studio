@@ -119,13 +119,14 @@ Khulisa Commerce is a multi-vendor South African e-commerce and last-mile delive
 git clone https://github.com/SiyaMathe/schemaforge-studio.git
 cd schemaforge-studio
 
-# Spin up SQL Server locally
+# Spin up SQL Server locally (the db-init container applies the schema, procedures and views)
 docker-compose up -d
 
-# Apply schema (order matters)
-./scripts/migrate.sh
+# Optional: load sample data (8 customers, 6 products, 13 orders)
+docker cp backend/sql/seed/13_sample_data.sql schemaforge-sql:/tmp/seed.sql
+docker exec schemaforge-sql /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P 'YourPassword123!' -C -I -d KhulisaCommerce -i /tmp/seed.sql
 
-# Run the query API
+# Run the query API — opens Swagger at http://localhost:5080/swagger
 cd backend/api && dotnet run
 ```
 
